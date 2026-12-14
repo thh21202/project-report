@@ -1,0 +1,106 @@
+% CVPR 2022 Paper Template
+% based on the CVPR template provided by Ming-Ming Cheng (https://github.com/MCG-NKU/CVPR_Template)
+% modified and extended by Stefan Roth (stefan.roth@NOSPAMtu-darmstadt.de)
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE  - PLEASE UPDATE FOR FINAL VERSION
+% \usepackage[review]{cvpr}      % To produce the REVIEW version
+%\usepackage{cvpr}              % To produce the CAMERA-READY version
+\usepackage[pagenumbers]{cvpr} % To force page numbers, e.g. for an arXiv version
+
+% Include other packages here, before hyperref.
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+
+\usepackage[pagebackref,breaklinks,colorlinks]{hyperref}
+
+% Support for easy cross-referencing
+\usepackage[capitalize]{cleveref}
+\crefname{section}{Sec.}{Secs.}
+\Crefname{section}{Section}{Sections}
+\Crefname{table}{Table}{Tables}
+\crefname{table}{Tab.}{Tabs.}
+
+%%%%%%%%% PAPER ID  - PLEASE UPDATE
+\def\cvprPaperID{*****} % *** Enter the CVPR Paper ID here
+\def\confName{Evaluation of RTAB-Map's Performance On Lunar Surfaces}
+\def\confYear{2026}
+
+\begin{document}
+
+%%%%%%%%% TITLE - PLEASE UPDATE
+\title{\confName}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%% AUTHOR SECTION %%%%%%%%%%%%%%%%%%%%%%%%
+\author{
+Matthew Krzewinski\\
+University of Texas at Dallas\\
+{\tt\small mrk240000@utdallas.edu}
+\and
+Lucie Huynh\\
+University of Texas at Dallas\\
+{\tt\small txh230016@utdallas.edu}
+\and
+Hamza Ghaffari\\
+University of Texas at Dallas\\
+{\tt\small hsg220000@utdallas.edu}
+}
+
+\maketitle
+
+%%%%%%%%%%%%%%%%%%%%%%%%% Abstract  %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{abstract}
+Your abstract goes here.
+\end{abstract}
+
+%------------------------------------------------------------------------
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%% APPROACH %%%%%%%%%%%%%%%%%%%%%%%%
+\section{Related Work}
+\label{sec:related_work}
+
+
+%------------------------------------------------------------------------
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%% METHOD %%%%%%%%%%%%%%%%%%%%%%%%
+\section{Method}
+\label{sec:method}
+\subsection{Data Collection}
+\subsection{Data Processing}
+\subsection{RTAB-Map's Output}
+adghjhasssdddddddddddddbw
+    \begin{figure}[!htbp]
+      \centering
+      \fbox{\rule{0pt}{2in} \rule{0.9\linewidth}{0pt}}
+       %\includegraphics[width=0.8\linewidth]{egfigure.eps}
+    
+       \caption{Example of caption.
+       It is set in Roman so that mathematics (always set in Roman: $B \sin A = A \sin B$) may be included without an ugly clash.}
+       \label{fig:onecol}
+    \end{figure}
+\subsection{Challenges and Limitation}
+
+%-------------------------------------------------------------------------
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% DATA %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Data}
+\label{sec:data}
+We will run the system using a synthetic RGB-D camera generated in NVIDIA Isaac Sim via an OmniLRS (Omniverse Lunar Robotics Simulator)-based framework~\cite{10610026}. This simulation environment allows for procedurally generated crater and rock distributions that are physically accurate to the challenging lunar environment. This simulated environment will have rocks 30-40 cm in diameter and craters 40-50cm deep and wide. A virtual rover will navigate through an environment with both craters and rocks,outputting synchronized sensor data via ROS 2 topics. Our simulated RGB-D camera within Isaac sim will output depth maps, wheel odometry, and 6-DOF IMU data. Isaac sim will also provide ground-truth poses which we can benchmark our results with. These sequences will be recorded as ROS 2 bag files across multiple runs with varying lighting angles and dust conditions to test the pipeline's reliability.
+
+%-------------------------------------------------------------------------
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% EVALUATION %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Evaluation}
+\label{sec:eval}
+We will evaluate our project by comparing RTAB-Map's estimated trajectory against the simulation's ground truth. To quantify these differences, we will use the Root Mean Square Error of the absolute difference between the simulation's trajectory and RTAB-Map's~\cite{6385773}. For consistency between frames, we will use the evo SLAM evaluation tool to check the Relative Pose Error to check for frame-by-frame errors.
+
+We will quantify the precision and recall of RTAB-Map's visual appearance-based loop closure module under our conditions. Finally, a qualitative analysis and point-to-plane distance evaluation will compare the generated 3D occupancy grid against the actual surface used in the simulator. 
+
+%------------------------------------------------------------------------
+%%%%%%%%% REFERENCES
+{\small
+\bibliographystyle{ieee_fullname}
+\bibliography{egbib}
+}
+
+\end{document}
