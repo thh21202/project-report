@@ -14,6 +14,7 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
+\usepackage{float}
 
 \usepackage[pagebackref,breaklinks,colorlinks]{hyperref}
 
@@ -68,7 +69,7 @@ Your abstract goes here.
 \section{Method}
 RTAB-Map incorporates odometry to estimate rover movements and loop closure detection to recognize the rover’s previously visited locations [1]. To provide
 RTAB-Map with sensor data, we used available recordings from the MARE dataset, an open-source dataset developed by researchers name and name by simulating a virtual rover navigating through virtual lunar terrains using Unreal Engine 5.7 and ROS 2. 
-The sensor recordings necessary for the 3D map reconstruction of RTAB-Map were RGB images, depth images, camera intrinsics, and odometry, which were published through ROS 2 topics. 
+The sensor recordings necessary for the 3D map reconstruction of RTAB-Map were RGB images, depth images, camera intrinsics, and odometry, which were published via ROS 2 topics. 
 Using these measurements, RTAB-Map 
 estimated the trajectory of the rover and reconstructed a 3D map
 of the simulated lunar environment. Finally, we compared the results collected from RTAB-Map against ground-truth data from the dataset to evaluate its performance. We
@@ -87,7 +88,7 @@ We downloaded a subset of the MARE Dataset, which consisted of four compressed T
 \subsection{Data Processing}
 \subsection{Ground-truth Reference}
 We used the Digital Elevation Model (DEM) 
-\begin{figure}[!htbp]
+\begin{figure}[H]
       \centering
       \fbox{\rule{0pt}{2in} \rule{0.9\linewidth}{0pt}}
        %\includegraphics[width=0.8\linewidth]{egfigure.eps}
@@ -98,7 +99,8 @@ We used the Digital Elevation Model (DEM)
     \end{figure}
 \subsection{RTAB-Map's Output}
 adghjhasssdddddddddddddbw
-    \begin{figure}[!htbp]
+
+    \begin{figure}[H]
       \centering
       \fbox{\rule{0pt}{2in} \rule{0.9\linewidth}{0pt}}
        %\includegraphics[width=0.8\linewidth]{egfigure.eps}
@@ -110,18 +112,16 @@ adghjhasssdddddddddddddbw
 \subsection{Challenges and Limitation}
 
 %-------------------------------------------------------------------------
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% DATA %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Data}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% EXPERIMENT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{experminet section}
 \label{sec:data}
-We will run the system using a synthetic RGB-D camera generated in NVIDIA Isaac Sim via an OmniLRS (Omniverse Lunar Robotics Simulator)-based framework~\cite{10610026}. This simulation environment allows for procedurally generated crater and rock distributions that are physically accurate to the challenging lunar environment. This simulated environment will have rocks 30-40 cm in diameter and craters 40-50cm deep and wide. A virtual rover will navigate through an environment with both craters and rocks,outputting synchronized sensor data via ROS 2 topics. Our simulated RGB-D camera within Isaac sim will output depth maps, wheel odometry, and 6-DOF IMU data. Isaac sim will also provide ground-truth poses which we can benchmark our results with. These sequences will be recorded as ROS 2 bag files across multiple runs with varying lighting angles and dust conditions to test the pipeline's reliability.
+
 
 %-------------------------------------------------------------------------
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% EVALUATION %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Evaluation}
 \label{sec:eval}
-We will evaluate our project by comparing RTAB-Map's estimated trajectory against the simulation's ground truth. To quantify these differences, we will use the Root Mean Square Error of the absolute difference between the simulation's trajectory and RTAB-Map's~\cite{6385773}. For consistency between frames, we will use the evo SLAM evaluation tool to check the Relative Pose Error to check for frame-by-frame errors.
 
-We will quantify the precision and recall of RTAB-Map's visual appearance-based loop closure module under our conditions. Finally, a qualitative analysis and point-to-plane distance evaluation will compare the generated 3D occupancy grid against the actual surface used in the simulator. 
 
 %------------------------------------------------------------------------
 %%%%%%%%% REFERENCES
