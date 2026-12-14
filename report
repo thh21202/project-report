@@ -58,7 +58,7 @@ Your abstract goes here.
 \end{abstract}
 
 %------------------------------------------------------------------------
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%% APPROACH %%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%% RELATED WORK %%%%%%%%%%%%%%%%%%%%%%%%
 \section{Related Work}
 \label{sec:related_work}
 
@@ -66,9 +66,36 @@ Your abstract goes here.
 %------------------------------------------------------------------------
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%% METHOD %%%%%%%%%%%%%%%%%%%%%%%%
 \section{Method}
+RTAB-Map incorporates odometry to estimate rover movements and loop closure detection to recognize the rover’s previously visited locations [1]. To provide
+RTAB-Map with sensor data, we used available recordings from the MARE dataset, an open-source dataset developed by researchers name and name by simulating a virtual rover navigating through virtual lunar terrains using Unreal Engine 5.7 and ROS 2. 
+The sensor recordings necessary for the 3D map reconstruction of RTAB-Map were RGB images, depth images, camera intrinsics, and odometry, which were published through ROS 2 topics. 
+Using these measurements, RTAB-Map 
+estimated the trajectory of the rover and reconstructed a 3D map
+of the simulated lunar environment. Finally, we compared the results collected from RTAB-Map against ground-truth data from the dataset to evaluate its performance. We
+expected RTAB-Map to accurately reconstruct the 3D map of its environment as well as the estimated rover trajectory. 
 \label{sec:method}
 \subsection{Data Collection}
+
+We downloaded a subset of the MARE Dataset, which consisted of four compressed TAR archives. From these archives, we extracted necessary recordings associated with three episodes of the same lunar environment; namely \verb|map_007_ep00|, 
+\verb|map_007_ep01|, and \verb|map_007_ep02|. The following useful data were obtained:
+\begin{itemize}
+    \item RGB images: provided visual information and features for visual odometry and loop closure detection.
+    \item Depth images: provided the distance (depth) from each 2D pixel to the camera.
+    \item Camera intrinsics: provided camera calibration parameters for back projection and 3D point cloud construction.
+    \item Odometry (poses and timestamps): provided estimation of position and orientation of the rover over time. 
+\end{itemize}
 \subsection{Data Processing}
+\subsection{Ground-truth Reference}
+We used the Digital Elevation Model (DEM) 
+\begin{figure}[!htbp]
+      \centering
+      \fbox{\rule{0pt}{2in} \rule{0.9\linewidth}{0pt}}
+       %\includegraphics[width=0.8\linewidth]{egfigure.eps}
+    
+       \caption{Example of caption.
+       It is set in Roman so that mathematics (always set in Roman: $B \sin A = A \sin B$) may be included without an ugly clash.}
+       \label{fig:onecol}
+    \end{figure}
 \subsection{RTAB-Map's Output}
 adghjhasssdddddddddddddbw
     \begin{figure}[!htbp]
