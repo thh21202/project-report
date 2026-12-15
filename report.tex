@@ -196,6 +196,13 @@ d(\mathbf{q}, \mathcal{P}) &= \min_{\mathbf{p}\in\mathcal{P}} \|\mathbf{q}-\math
 \end{aligned}
 \end{equation}
 
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth]{mare_ep02_20261201_103605_heatmap.png}
+  \caption{Spatial evaluation on \texttt{map\_007\_ep02}. Left: point-to-plane surface error against the reference DEM, showing sub-centimeter accuracy across flat regolith with localized hotspots ($0.10\text{--}0.25\,\text{m}$) at rock coordinates. Right: signed elevation difference ($\Delta Z = Z_{\text{recon}} - Z_{\text{DEM}}$), where red and orange peaks align directly with the green ground-truth rock markers and confirm 3D rock reconstruction above the bare terrain DEM.}
+  \label{fig:heatmap_ep02}
+\end{figure*}
+
 \subsection{Quantitative Results}
 Table~\ref{tab:raw_vs_icp} compares reconstruction accuracy before and after ICP registration, and Table~\ref{tab:ep02_details} summarizes the full set of post-alignment metrics for \texttt{map\_007\_ep02}.
 
@@ -246,13 +253,6 @@ Notably, the bidirectional Chamfer Distance ($5.74\,\text{cm}$) remains larger t
 
 \subsection{Qualitative Analysis and Obstacle Detection}
 Figure~\ref{fig:heatmap_ep02} presents the spatial point-to-plane error (left) and signed elevation difference $\Delta Z$ (right) overlaid with the rover trajectory, the 47 ground-truth rocks, and the 4 nearby craters.
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\linewidth]{mare_ep02_20261201_103605_heatmap.png}
-  \caption{Spatial evaluation on \texttt{map\_007\_ep02}. Left: point-to-plane surface error against the reference DEM, showing sub-centimeter accuracy across flat regolith with localized hotspots ($0.10\text{--}0.25\,\text{m}$) at rock coordinates. Right: signed elevation difference ($\Delta Z = Z_{\text{recon}} - Z_{\text{DEM}}$), where red and orange peaks align directly with the green ground-truth rock markers and confirm 3D rock reconstruction above the bare terrain DEM.}
-  \label{fig:heatmap_ep02}
-\end{figure*}
 
 Across unobstructed regolith, RTAB-Map achieves sub-centimeter geometric accuracy with a mean surface error of $0.33\,\text{cm}$, visible as the dark purple regions on the left panel of Figure~\ref{fig:heatmap_ep02}. Because the MARE reference DEM represents bare terrain elevation without placed boulder meshes, localized error spikes of $0.10\text{--}0.25\,\text{m}$ appear directly at ground-truth rock locations. In the signed elevation plot on the right panel of Figure~\ref{fig:heatmap_ep02}, these hotspots correspond to positive $\Delta Z$ peaks in orange and red aligned with the green rock triangles, verifying that RTAB-Map successfully resolves protruding lunar rocks in 3D, consistent with the rock outcrops observed in Figure~\ref{fig:point_cloud}.
 
