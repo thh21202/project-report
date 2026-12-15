@@ -145,7 +145,7 @@ RTAB-Map reconstructed the lunar terrains via back projection, where 2D camera f
 
 \subsection{Challenges and Limitations}
 \subsubsection{Hardware Limitations}
-Our initial approach was to generate and obtain simulated data ourselves using NVIDIA Isaac Sis. However, due to limitations in available hardware and subpar GPU specifications, the generated data was insufficient for RTAB-Map to generate a reliable 3D map for evaluation. 
+Our initial approach was to generate and obtain simulated data ourselves using NVIDIA Isaac Sim. However, due to limitations in available hardware and subpar GPU specifications, the generated data was insufficient for RTAB-Map to generate a reliable 3D map for evaluation. 
 \subsubsection{Odometry Tracking Failure}
 Initially, we attempted to allow RTAB-Map to independently  estimate the rover's movements using RGB-D visual odometry. However, this approach resulted in tracking failures, hindering RTAB-Map's terrain reconstruction. This problem served as a valuable indicator that our assumptions regarding the challenges of near-featureless lunar terrains and harsh lighting conditions were potentially the main culprit behind RTAB-Map's tracking difficulties. However, the contributions of these factors were not quantitatively assessed.
 
