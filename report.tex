@@ -55,8 +55,19 @@ University of Texas at Dallas\\
 %%%%%%%%%%%%%%%%%%%%%%%%% Abstract  %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{abstract}
-Your abstract goes here.
+Simultaneous Localization and Mapping (SLAM) is a process autonomous systems like rovers use to derive both their position and a local map of their environment from a series of timestamped RGB-D images. Existing frameworks like RTAB-Map (Real-Time Appearance-Based Mapping) are designed primarily for environments where there are distinctive features to anchor the map. In this project, we evaluate the performance of RTAB-Map on a simulated lunar environment, which is traditionally a much more challenging environment because of its lack of distinctive features and harsh lighting conditions. To evaluate RTAB-Map, we use the MARE dataset, a collection of RGB-D images from a rover navigating a lunar environment simulated in Unreal Engine 5.7. To test RTAB-Map's accuracy, we compare its reconstructed 3D point clouds with the dataset's Digital Elevation Model. Overall, we observed a point-to-plane RMSE of 1.18~cm, an elevation RMSE of 1.19~cm, a Chamfer distance of 5.74~cm, and 86.8\% terrain coverage within 3~cm, with positive elevation differences at the dataset's rock positions.
 \end{abstract}
+
+%------------------------------------------------------------------------
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%% INTRODUCTION %%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+\label{sec:intro}
+
+Simultaneous Localization and Mapping (SLAM) enables autonomous mobile robots to track their position and orientation while constructing a 3D map of an unknown environment. Reliable 3D perception and localization are foundational for lunar rovers tasked with scientific exploration, hazard avoidance, and site surveying. Unlike terrestrial environments with abundant structured landmarks, lunar surfaces are dominated by visually repetitive, low-texture regolith and extreme illumination angles that cast long, high-contrast shadows. Furthermore, without GPS or magnetic references, rovers must rely entirely on onboard sensing and odometry. Evaluating how established visual SLAM pipelines perform---and where they degrade---under these conditions is critical for planetary robotics.
+
+In this work, we evaluate RTAB-Map (Real-Time Appearance-Based Mapping)~\cite{labbe2019rtabmap}, an open-source, graph-based RGB-D SLAM framework that fuses visual odometry with robot odometry to build 3D maps and localize within those maps. Because RTAB-Map was developed primarily for environments with many distinguishable visual features, we evaluate it in simulated lunar environments, where a lack of distinctive features and harsh lunar lighting will challenge its 3D terrain reconstruction accuracy.
+
+We initially explored doing all of our simulated rendering locally using NVIDIA's Isaac Sim, but this proved to be impractical on our accessible hardware. Instead, to evaluate the performance of RTAB-Map, we use the MARE (Moon Autonomous Rover Environment) dataset~\cite{castilla2026mare,castilla2026maredataset}, an open-source lunar rover dataset generated in Unreal Engine 5.7 with ROS~2 integration. We use three episodes (\texttt{map\_007\_ep00}, \texttt{map\_007\_ep01}, and \texttt{map\_007\_ep02}) from this environment as distinct trials to test the consistency of RTAB-Map. First, we extract synchronized RGB images, depth images, camera intrinsics, and rover odometry from these episodes, and use them as simulated input to run RTAB-Map in real time. Then, once we have replayed all of the simulated data, we compare RTAB-Map's 3D point cloud against MARE's ground-truth Digital Elevation Model (DEM) using Point-to-Plane ICP alignment, point-to-plane RMSE, elevation RMSE ($\text{RMSE}_Z$), Chamfer distance, coverage within 3~cm, and spatial error heatmaps. These evaluation metrics are specifically chosen to highlight failure modes we predict will surface in this setup, such as gaps during sharp turns lost in the 0.5~Hz effective sampling rate. The failure modes we identify can then be used to guide future SLAM deployments in more challenging environments.
 
 %------------------------------------------------------------------------
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%% RELATED WORK %%%%%%%%%%%%%%%%%%%%%%%%
@@ -68,8 +79,8 @@ Your abstract goes here.
 %------------------------------------------------------------------------
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%% METHOD %%%%%%%%%%%%%%%%%%%%%%%%
 \section{Method}
-RTAB-Map incorporates odometry to estimate rover movements and loop closure detection to recognize the rover’s previously visited locations [1]. To provide
-RTAB-Map with sensor data, we used available recordings from the MARE dataset, an open-source dataset developed by researchers name and name by simulating a virtual rover navigating through virtual lunar terrains using Unreal Engine 5.7 and ROS 2. 
+RTAB-Map incorporates odometry to estimate rover movements and loop closure detection to recognize the rover’s previously visited locations~\cite{labbe2019rtabmap}. To provide
+RTAB-Map with sensor data, we used available recordings from the MARE dataset, an open-source dataset developed by Castilla-Arquillo and Olivares-Mendez~\cite{castilla2026mare,castilla2026maredataset} by simulating a virtual rover navigating through virtual lunar terrains using Unreal Engine 5.7 and ROS 2. 
 The sensor recordings necessary for the 3D map reconstruction of RTAB-Map were RGB images, depth images, camera intrinsics, and odometry, which were published via ROS 2 topics. 
 Using these measurements, RTAB-Map 
 estimated the trajectory of the rover and reconstructed a 3D map
