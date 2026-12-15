@@ -108,19 +108,9 @@ Due to the large size of the complete MARE dataset (32 GB) and practical efficie
 The raw formats of the extracted recordings were not readable by RTAB-Map, which required data to be in the format of ROS 2 messages. Hence, to ensure compatibility, we developed Python scripts that converted such data into ROS 2 messages, assigned them to respective ROS 2 topics, and subsequently stored them in a ROS bag in .db3 format. During the ROS bag playback, these messages were published sequentially along with their assigned ROS 2 topics, thus allowing RTAB-Map to subscribe to them and process prerecorded sensor observations.
 
 Upon processing said data, RTAB-Map stored the mapping results in its database (.db). We then exported the reconstructed 3D point cloud in .ply format for quantitative evaluation against the referenced DEM. Pose information was exported as a text (.txt) file.
-
-%------------------------------ GROUND-TRUTHS ------------------------------
-\subsection{Ground-truth Reference}
-The Digital Elevation Model (DEM) provided by MARE was used as the benchmark for evaluating the geometric accuracy of RTAB-Map's reconstructed terrains. Formatted as a 500 x 500 NumPy array representing a square grid of the lunar terrain, each cell of the DEM stored a numerical elevation value measured in meters (m) [3]. 
-\begin{figure}[H]
-    \centering
-        \includegraphics[width=0.9\linewidth]{map_007_elevationMap.png}
-        \caption{Ground-truth Digital Elevation Model (DEM) 
-        of lunar environment 007 from the MARE dataset.}
-        \label{fig:elevation_map}
-        \end{figure}
+%------------------------------ OUTPUT ----------------------------------------------
 \subsection{RTAB-Map's Output}
-RTAB-Map reconstructed the lunar terrains via back projection, where 2D camera frames are converted into 3D point clouds using corresponding depth measurements, RGB images, and camera intrinsic parameters. Figure 2(a) represents recorded camera frames processed sequentially as the rover navigated the simulated environment, and Figure 2(b) represents the output 3D map RTAB-Map developed over time. 
+RTAB-Map reconstructed the lunar terrains via back projection, where 2D camera frames are converted into 3D point clouds using corresponding depth measurements, RGB images, and camera intrinsic parameters. Figure 1(a) represents recorded camera frames processed sequentially as the rover navigated the simulated environment, and Figure 1(b) represents the output 3D map RTAB-Map developed over time. 
 
 \begin{figure*}[!t]
     \centering
@@ -142,6 +132,17 @@ RTAB-Map reconstructed the lunar terrains via back projection, where 2D camera f
     in the simulated lunar environment.}
     \label{fig:rtabmap_output}
 \end{figure*}
+
+%------------------------------ GROUND-TRUTHS ------------------------------
+\subsection{Ground-truth Reference}
+The Digital Elevation Model (DEM) provided by MARE was used as the benchmark for evaluating the geometric accuracy of RTAB-Map's reconstructed terrains. Formatted as a 500 x 500 NumPy array representing a square grid of the lunar terrain, each cell of the DEM stored a numerical elevation value measured in meters (m) [3]. See Figure 2.
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=0.9\linewidth]{map_007_elevationMap.png}
+        \caption{Ground-truth Digital Elevation Model (DEM) 
+        of lunar environment 007 from the MARE dataset.}
+        \label{fig:elevation_map}
+        \end{figure}
 
 \subsection{Challenges and Limitations}
 \subsubsection{Hardware Limitations}
