@@ -148,15 +148,123 @@ Initially, we attempted to allow RTAB-Map to independently  estimate the rover's
 To overcome this limitation, we directly supplied RTAB-Map with simulated odometry from the MARE dataset. Nevertheless, this solution had its own trade-offs: the estimated rover trajectory was generated using ground-truth odometry. Therefore, we cannot reliably assess RTAB-Map's actual trajectory estimation ability.
 
 %-------------------------------------------------------------------------
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% EXPERIMENT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{experminet section}
-\label{sec:data}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% EXPERIMENTS %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Experiments}
+\label{sec:experiments}
 
+\subsection{Dataset and Experimental Setup}
+We evaluate RTAB-Map on episode \texttt{map\_007\_ep02} (run \texttt{mare\_ep02\_20261201\_103605}) from the MARE Lunar Rover Dataset, simulated in Unreal Engine~5.7 with ROS~2. The \texttt{map\_007} environment models realistic lunar surface conditions, including cratered regolith, scattered boulders, and low-elevation sunlight that casts long, high-contrast shadows. Synchronized RGB images, depth maps, camera intrinsics, and simulated ground-truth odometry are replayed from a ROS~2 \texttt{.db3} bag at an effective rate of 0.5~Hz into RTAB-Map, which incrementally reconstructs a global 3D point cloud in \texttt{.ply} format (Figure~\ref{fig:rtabmap_output}).
+
+To benchmark 3D reconstruction fidelity, we compare RTAB-Map's reconstructed point cloud against the $500 \times 500$ MARE \texttt{map\_007} reference DEM (Figure~\ref{fig:elevation_map}) and ground-truth obstacle annotations. The evaluated corridor spans approximately $X \in [365, 389]\,\text{m}$ and $Y \in [142.5, 163.5]\,\text{m}$, containing 47 ground-truth rocks and 4 craters in the surrounding region. At the start of the sequence, the rover pose is located at $(X=366.14\,\text{m}, Y=151.85\,\text{m}, Z=202.58\,\text{m})$ over a local DEM elevation of $202.49\,\text{m}$. Because the rover observes only a portion of the full terrain and the sensor world frame exhibits a static offset relative to the DEM coordinate frame, we crop the ground-truth DEM to the traversed region and evaluate error both in the raw world frame and after Iterative Closest Point (ICP) fine alignment.
+
+\subsection{Evaluation Metrics}
+We evaluate the aligned reconstructed point cloud $\mathcal{P}$ against the cropped reference DEM point cloud $\mathcal{Q}$ using four complementary geometric metrics. To capture local surface smoothness, we measure the orthogonal point-to-plane distance from each reconstructed point $\mathbf{p}_i \in \mathcal{P}$ to the local tangent plane defined by its nearest neighbor $\mathbf{q}_i^* \in \mathcal{Q}$ and unit surface normal $\mathbf{n}_i$, summarized via the point-to-plane RMSE alongside the mean and 95th-percentile (P95) error:
+\begin{equation}
+\begin{aligned}
+e_{\mathrm{p2pl}}(\mathbf{p}_i) &= \left| (\mathbf{p}_i - \mathbf{q}_i^*)^\top \mathbf{n}_i \right|, \\
+\mathrm{RMSE}_{\mathrm{p2pl}} &= \sqrt{\frac{1}{|\mathcal{P}|}\sum_{i=1}^{|\mathcal{P}|} e_{\mathrm{p2pl}}(\mathbf{p}_i)^2}.
+\end{aligned}
+\end{equation}
+
+To measure global geometric accuracy and spatial completeness jointly, we compute the symmetric bidirectional Chamfer Distance (CD) between $\mathcal{P}$ and $\mathcal{Q}$:
+\begin{equation}
+\begin{aligned}
+\mathrm{CD}(\mathcal{P}, \mathcal{Q}) &= \frac{1}{2|\mathcal{P}|}\sum_{\mathbf{p}\in\mathcal{P}} \min_{\mathbf{q}\in\mathcal{Q}} \|\mathbf{p}-\mathbf{q}\|_2 \\
+&\quad + \frac{1}{2|\mathcal{Q}|}\sum_{\mathbf{q}\in\mathcal{Q}} \min_{\mathbf{p}\in\mathcal{P}} \|\mathbf{q}-\mathbf{p}\|_2.
+\end{aligned}
+\end{equation}
+
+We evaluate vertical accuracy using the signed elevation difference $\Delta Z_i$ and the Elevation RMSE ($\mathrm{RMSE}_z$) between each reconstructed point's height $z_i$ and the corresponding nearest reference DEM elevation $z_i^*$:
+\begin{equation}
+\begin{aligned}
+\Delta Z_i &= z_i - z_i^*, \\
+\mathrm{RMSE}_z &= \sqrt{\frac{1}{|\mathcal{P}|}\sum_{i=1}^{|\mathcal{P}|} \left(z_i - z_i^*\right)^2}.
+\end{aligned}
+\end{equation}
+While $\mathrm{RMSE}_z$ summarizes aggregate vertical deviation, signed $\Delta Z_i$ distinguishes positive height anomalies such as protruding rocks above the bare terrain DEM from negative surface depressions.
+
+Finally, we measure surface completeness via coverage at tolerance thresholds $\tau \in \{10\,\text{cm}, 25\,\text{cm}, 50\,\text{cm}\}$, defined as the percentage of cropped ground-truth DEM points whose nearest reconstructed neighbor lies within Euclidean distance $\tau$:
+\begin{equation}
+\begin{aligned}
+\mathrm{Coverage}@\tau &= \frac{100\%}{|\mathcal{Q}|}\sum_{\mathbf{q}\in\mathcal{Q}} \mathbb{I}\!\left(d(\mathbf{q}, \mathcal{P}) < \tau\right), \\
+d(\mathbf{q}, \mathcal{P}) &= \min_{\mathbf{p}\in\mathcal{P}} \|\mathbf{q}-\mathbf{p}\|_2.
+\end{aligned}
+\end{equation}
+
+\subsection{Quantitative Results}
+Table~\ref{tab:raw_vs_icp} compares reconstruction accuracy before and after ICP registration, and Table~\ref{tab:ep02_details} summarizes the full set of post-alignment metrics for \texttt{map\_007\_ep02}.
+
+\begin{table}[t]
+\centering
+\caption{Raw world-frame versus ICP-aligned reconstruction accuracy on \texttt{map\_007\_ep02}. ICP removes a rigid translation offset of $(-0.121, +0.209, -0.329)\,\text{m}$, isolating local 3D geometry.}
+\label{tab:raw_vs_icp}
+\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcc}
+\toprule
+Metric & Raw Frame & After ICP \\
+\midrule
+Point-to-Plane RMSE (cm) & 49.53 & 1.18 \\
+Chamfer Distance (cm)    & 50.65 & 5.74 \\
+Elevation RMSE (cm)      & 49.87 & 1.19 \\
+Coverage ($<25\,\text{cm}$) & 0.0\% & 86.8\% \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Detailed post-ICP surface reconstruction metrics for \texttt{map\_007\_ep02}.}
+\label{tab:ep02_details}
+\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lc}
+\toprule
+Metric or Scene Property & Value \\
+\midrule
+Point-to-Plane RMSE & 1.18\,cm \\
+Point-to-Plane Mean & 0.33\,cm \\
+Point-to-Plane P95 & 0.60\,cm \\
+Chamfer Distance & 5.74\,cm \\
+Elevation RMSE ($\mathrm{RMSE}_z$) & 1.19\,cm \\
+Coverage ($<10\,\text{cm}$) & 73.2\% \\
+Coverage ($<25\,\text{cm}$) & 86.8\% \\
+Coverage ($<50\,\text{cm}$) & 99.9\% \\
+\midrule
+ICP Shift (m) & $(-0.121, +0.209, -0.329)$ \\
+GT Rocks / Craters & 47 / 4 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In the raw world frame, the reconstructed point cloud exhibits a nearly uniform vertical bias of $+49.86\,\text{cm}$, yielding an Elevation RMSE of $49.87\,\text{cm}$, a Point-to-Plane RMSE of $49.53\,\text{cm}$, and $0.0\%$ coverage within $25\,\text{cm}$. Applying ICP registration estimates a rigid shift of $(-0.121, +0.209, -0.329)\,\text{m}$, after which the Point-to-Plane RMSE drops to $1.18\,\text{cm}$ (with a mean error of $0.33\,\text{cm}$ and P95 error of $0.60\,\text{cm}$) and $\mathrm{RMSE}_z$ drops to $1.19\,\text{cm}$. Surface coverage reaches $73.2\%$ within $10\,\text{cm}$, $86.8\%$ within $25\,\text{cm}$, and $99.9\%$ within $50\,\text{cm}$.
+
+Notably, the bidirectional Chamfer Distance ($5.74\,\text{cm}$) remains larger than the one-way Point-to-Plane RMSE ($1.18\,\text{cm}$). Because Chamfer Distance averages nearest-neighbor distances in both directions, it penalizes unobserved spatial gaps in the ground-truth DEM between sparse keyframe projections and outside the camera's field of view, whereas Point-to-Plane RMSE measures how accurately the observed points themselves lie on the lunar surface.
+
+\subsection{Qualitative Analysis and Obstacle Detection}
+Figure~\ref{fig:heatmap_ep02} presents the spatial point-to-plane error (left) and signed elevation difference $\Delta Z$ (right) overlaid with the rover trajectory, the 47 ground-truth rocks, and the 4 nearby craters.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth]{mare_ep02_20261201_103605_heatmap.png}
+  \caption{Spatial evaluation on \texttt{map\_007\_ep02}. Left: point-to-plane surface error against the reference DEM, showing sub-centimeter accuracy across flat regolith with localized hotspots ($0.10\text{--}0.25\,\text{m}$) at rock coordinates. Right: signed elevation difference ($\Delta Z = Z_{\text{recon}} - Z_{\text{DEM}}$), where red and orange peaks align directly with the green ground-truth rock markers and confirm 3D rock reconstruction above the bare terrain DEM.}
+  \label{fig:heatmap_ep02}
+\end{figure*}
+
+Across unobstructed regolith, RTAB-Map achieves sub-centimeter geometric accuracy with a mean surface error of $0.33\,\text{cm}$, visible as the dark purple regions on the left panel of Figure~\ref{fig:heatmap_ep02}. Because the MARE reference DEM represents bare terrain elevation without placed boulder meshes, localized error spikes of $0.10\text{--}0.25\,\text{m}$ appear directly at ground-truth rock locations. In the signed elevation plot on the right panel of Figure~\ref{fig:heatmap_ep02}, these hotspots correspond to positive $\Delta Z$ peaks in orange and red aligned with the green rock triangles, verifying that RTAB-Map successfully resolves protruding lunar rocks in 3D, consistent with the rock outcrops observed in Figure~\ref{fig:point_cloud}.
+
+Coverage gaps and crater mapping limits stem primarily from the rover trajectory, low sampling frequency, and sensor geometry. As the rover executes sharp turning maneuvers along its open-loop path near $X=372.5\,\text{m}$ and $X=383.3\,\text{m}$ at the 0.5~Hz playback rate, discrete keyframe projections leave fan-shaped radial gaps in the ground point cloud. In addition, the four ground-truth craters marked by dashed circles lie along the outer periphery of the corridor and remain largely outside the camera's effective field of view, preventing complete crater-interior reconstruction and limiting coverage within $10\,\text{cm}$ to $73.2\%$.
+
+Finally, because the rover traverses an open trajectory without revisiting earlier viewpoints, zero visual loop closures are triggered during \texttt{map\_007\_ep02}. Even under repetitive regolith patterns and harsh shadows, pairing the RGB-D sensor stream with simulated odometry preserves locally consistent terrain geometry across the $24\,\text{m} \times 21\,\text{m}$ evaluation region once visual odometry tracking failures are bypassed.
 
 %-------------------------------------------------------------------------
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% EVALUATION %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Evaluation}
-\label{sec:eval}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% CONCLUSION %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this project, we evaluated RTAB-Map's 3D mapping performance on simulated lunar terrain using episode \texttt{map\_007\_ep02} from the MARE Lunar Rover Dataset. By converting synchronized RGB-D frames, camera intrinsics, and simulated odometry into ROS~2 bag messages and benchmarking the reconstructed 3D point cloud against the ground-truth terrain DEM and obstacle annotations, we quantified both global frame alignment offsets and local surface reconstruction accuracy.
+
+While standalone RGB-D visual odometry failed to maintain tracking on repetitive, shadow-heavy regolith, supplying simulated ground-truth odometry enabled RTAB-Map to reconstruct the traversed lunar corridor cleanly. After removing a raw world-frame offset of $(-0.121, +0.209, -0.329)\,\text{m}$ via ICP, the reconstruction achieved a Point-to-Plane RMSE of $1.18\,\text{cm}$ (mean $0.33\,\text{cm}$, P95 $0.60\,\text{cm}$), an Elevation RMSE of $1.19\,\text{cm}$, a Chamfer Distance of $5.74\,\text{cm}$, and $86.8\%$ coverage within $25\,\text{cm}$ ($99.9\%$ within $50\,\text{cm}$). Signed-elevation analysis further confirmed that RTAB-Map accurately resolves protruding lunar rocks above the bare terrain DEM, while completeness errors stem primarily from camera field-of-view gaps during sharp turns at 0.5~Hz and unvisited peripheral craters.
+
+Overall, our results demonstrate that RTAB-Map can recover high-precision local regolith and boulder geometry under harsh lunar lighting when reliable odometry is available, while pure visual odometry remains vulnerable to feature scarcity. Future work should benchmark additional MARE episodes such as \texttt{map\_007\_ep00} and \texttt{map\_007\_ep01} under higher sampling rates and varying sun angles, evaluate closed-loop paths that directly traverse crater interiors, and fuse LiDAR or IMU measurements to overcome visual odometry tracking failure.
 
 
 %------------------------------------------------------------------------
