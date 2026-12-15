@@ -73,6 +73,10 @@ We initially explored doing all of our simulated rendering locally using NVIDIA'
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%% RELATED WORK %%%%%%%%%%%%%%%%%%%%%%%%
 \section{Related Work}
 \label{sec:related_work}
+The challenges regarding the lack of distinguishable features and harsh illumination of lunar surfaces have been a research topic for researchers when assessing the reliability of SLAM frameworks. Particularly, Casadesus Vila and Gao found that classical feature detectors (e.g. SIFT, ORB, etc.) were sensitive to lighting conditions, laying out how these detectors struggled to maintain tracking under diffuse lighting despite performing better in low-angle lighting [4]. The researcher discovered that learning-based feature detectors, SuperPoint in particular, performed better under lighting variations compared to their classical counterparts. Nevertheless, learning-based detectors did not consistently surpass SIFT in trajectory accuracy, leaving both approaches in competition regarding this topic. [4]
+
+In another scenario involving semantic segmentation and depth estimation, Casadesus Vila, Dai, and Gao learned that traditional depth stereo estimation methods such as block matching (BM) produced incomplete depth maps in poorly textured regions. They tackled the problem by employing a learning-based stereo depth estimation model, RAFT-stereo, to generate denser depth maps. These estimated depth and semantic information were incorporated into a 3D Gaussian Splatting (3DGS) representation to reconstruct the lunar surface. Similar to our approach that will be discussed in Method, the researchers supplied simulator-derived poses to the virtual rover to avoid localization errors during pose estimation. Their results demonstrated that 3DGS achieved a lower mean height error (2.8 cm) compared to that obtained using traditional point cloud representation (3.5 cm). However, one major drawback of this approach was that 3DGS consumed significantly more memory (2,375 MB compared to 331 MB for the traditional method). [5]
+
 
 
 %------------------------------------------------------------------------
@@ -91,7 +95,7 @@ expected RTAB-Map to accurately reconstruct the 3D map of its environment as wel
 %------------------------ DATA COLLECTION ---------------------------------------
 \subsection{Data Collection}
 
-Due to the large size of the complete MARE dataset (32 GB) and practical efficiency considerations during the experiment, we downloaded a subset of the MARE Dataset, which consisted of four compressed TAR archives (roughly 3.7 GB in total). From these archives, we ran three episodes of the same lunar environment; namely \verb|map_007_ep00|, 
+Due to the large size of the complete MARE dataset (32 GB) and practical efficiency considerations during the experiment, we downloaded a subset of the MARE Dataset, which consisted of four compressed TAR archives (roughly 3.7 GB in total). From these archives, we ran three episodes of the same lunar environment, namely \verb|map_007_ep00|, 
 \verb|map_007_ep01|, and \verb|map_007_ep02|. Ultimately, \verb|map_007_ep02| was chosen for data extraction and evaluation due to its greater diversity in lunar features.  The following useful data were obtained:
 \begin{itemize}
     \item RGB images: provided visual information and features for visual odometry and loop closure detection.
@@ -101,13 +105,13 @@ Due to the large size of the complete MARE dataset (32 GB) and practical efficie
 \end{itemize}
 %----------------------- DATA PROCESSING ---------------------------------
 \subsection{Data Processing}
-The raw formats of the extracted recordings were not readable by RTAB-Map which required data to be in the format of ROS 2 messages. Hence, to ensure compatibility, we developed python scripts that converted such data into ROS 2 messages, assigning them to respective ROS 2 topics, and subsequently stored them in a ROS bag in .db3 format. During the ROS bag playback, these messages were published sequentially along with their assigned ROS 2 topics; thus allowing RTAB-Map to subscribe to them and process prerecorded sensor observations.
+The raw formats of the extracted recordings were not readable by RTAB-Map, which required data to be in the format of ROS 2 messages. Hence, to ensure compatibility, we developed Python scripts that converted such data into ROS 2 messages, assigned them to respective ROS 2 topics, and subsequently stored them in a ROS bag in .db3 format. During the ROS bag playback, these messages were published sequentially along with their assigned ROS 2 topics, thus allowing RTAB-Map to subscribe to them and process prerecorded sensor observations.
 
 Upon processing said data, RTAB-Map stored the mapping results in its database (.db). We then exported the reconstructed 3D point cloud in .ply format for quantitative evaluation against the referenced DEM. Pose information was exported as a text (.txt) file.
 
 %------------------------------ GROUND-TRUTHS ------------------------------
 \subsection{Ground-truth Reference}
-The Digital Elevation Model (DEM) provided by MARE was used as the benchmark for evaluating the geometric accuracy of RTAB-Map's reconstructed terrains. Formatted as a 500 x 500 NumPy array representing a square grid of the lunar terrain, each cell of the DEM stored a numerical elevation value measuring in meters (m) [3]. 
+The Digital Elevation Model (DEM) provided by MARE was used as the benchmark for evaluating the geometric accuracy of RTAB-Map's reconstructed terrains. Formatted as a 500 x 500 NumPy array representing a square grid of the lunar terrain, each cell of the DEM stored a numerical elevation value measured in meters (m) [3]. 
 \begin{figure}[H]
     \centering
         \includegraphics[width=0.9\linewidth]{map_007_elevationMap.png}
@@ -116,7 +120,7 @@ The Digital Elevation Model (DEM) provided by MARE was used as the benchmark for
         \label{fig:elevation_map}
         \end{figure}
 \subsection{RTAB-Map's Output}
-RTAB-Map reconstructed the lunar terrains via back projection where 2D camera frames are converted into 3D point clouds using corresponding depth measurements, RGB images, and camera intrinsics parameters. Figure 2(a) represented recorded camera frame processed sequentially as the rover navigated simulated environment, and figure 2(b) represented the output 3D map RTAB-Map developed over time. 
+RTAB-Map reconstructed the lunar terrains via back projection, where 2D camera frames are converted into 3D point clouds using corresponding depth measurements, RGB images, and camera intrinsic parameters. Figure 2(a) represents recorded camera frames processed sequentially as the rover navigated the simulated environment, and Figure 2(b) represents the output 3D map RTAB-Map developed over time. 
 
 \begin{figure*}[!t]
     \centering
@@ -141,9 +145,9 @@ RTAB-Map reconstructed the lunar terrains via back projection where 2D camera fr
 
 \subsection{Challenges and Limitations}
 \subsubsection{Hardware Limitations}
-Our initial approach was to generate and obtain simulated data ourselves using NVIDIA Isaac Sis. However, due to limitations in available hardware and subpar GPU specifications, the generated data was insufficient for RTAB-Map to generate a reliable 3D map for evaluation. 
+Our initial approach was to generate and obtain simulated data ourselves using NVIDIA Isaac Sim. However, due to limitations in available hardware and subpar GPU specifications, the generated data was insufficient for RTAB-Map to generate a reliable 3D map for evaluation. 
 \subsubsection{Odometry Tracking Failure}
-Initially, we attempted to allow RTAB-Map to independently  estimate the rover's movements using RGB-D visual odometry. However, this approach resulted in tracking failures, hindering RTAB-Map's terrain reconstruction. This problem served as a valuable indicator that our assumptions, regarding the challenges of near-featureless lunar terrains and harsh lighting conditions, were potentially the main culprit behind RTAB-Map's tracking difficulties. However, contributions of these factors were not quantitatively assessed.
+Initially, we attempted to allow RTAB-Map to independently  estimate the rover's movements using RGB-D visual odometry. However, this approach resulted in tracking failures, hindering RTAB-Map's terrain reconstruction. This problem served as a valuable indicator that our assumptions regarding the challenges of near-featureless lunar terrains and harsh lighting conditions were potentially the main culprit behind RTAB-Map's tracking difficulties. However, the contributions of these factors were not quantitatively assessed.
 
 To overcome this limitation, we directly supplied RTAB-Map with simulated odometry from the MARE dataset. Nevertheless, this solution had its own trade-offs: the estimated rover trajectory was generated using ground-truth odometry. Therefore, we cannot reliably assess RTAB-Map's actual trajectory estimation ability.
 
